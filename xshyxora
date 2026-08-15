@@ -22,10 +22,6 @@ def display_stats():
     print("=" * 50)
     print(f"CodePulse - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 50)
-   print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
-    print(f"Memory Usage : {psutil.virtual_memory().percent}%")
-    print(f"Disk Usage   : {psutil.disk_usage('/').percent}%")
-    print(f"Disk Usage   : {psutil.disk_usage('/').percent}%")
     print(f"Boot Time    : {datetime.fromtimestamp(psutil.boot_time())}")
     print(f"Boot Time    : {datetime.fromtimestamp(psutil.boot_time
     print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
