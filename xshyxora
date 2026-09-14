@@ -1,35 +1,62 @@
-# Nyxora
-
-Nyxora is a modern open-source project focused on performance, simplicity, and scalability.
-
-## Features
-- Clean and modular architecture
-- Fast and lightweight
-- Easy integration
-- Cross-platform support
-- Well-documented API
-
-## Installation
-
-```bash
-git clone https://github.com/your-username/nyxora.git
-cd nyxora
-import psutil
 import time
-from datetime import datetime
+import requests
+from dataclasses import dataclass
 
-def display_stats():
-    print("=" * 50)
-    print(f"CodePulse - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("=" * 50)
-    print(f"Boot Time    : {datetime.fromtimestamp(psutil.boot_time())}")
-    print(f"Boot Time    : {datetime.fromtimestamp(psutil.boot_time
-    print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
-    print(f"Memory Usage : {psutil.virtual_memory().percent}%")
-    print(f"CPU Usage    : {psutil.cpu_percent(interval=1)}%")
-    print(f"Memory Usage : {psutil.virtual_memory().percent}%")
+
+@dataclass
+class Service:
+    name: str
+    url: str
+
+
+SERVICES = [
+    Service("GitHub", "https://github.com"),
+    Service("Google", "https://www.google.com"),
+    Service("OpenAI", "https://api.openai.com"),
+]
+
+
+def check_service(service: Service, timeout: int = 5) -> dict:
+    start = time.perf_counter()
+
+    try:
+        response = requests.get(service.url, timeout=timeout)
+        latency = round((time.perf_counter() - start) * 1000, 2)
+
+        return {
+            "name": service.name,
+            "status": response.status_code,
+            "latency_ms": latency,
+            "healthy": response.ok,
+        }
+
+    except requests.RequestException as error:
+        return {
+            "name": service.name,
+            "status": None,
+            "latency_ms": None,
+            "healthy": False,
+            "error": str(error),
+        }
+
+
+def main():
+    print("Veyro Service Monitor")
+    print("-" * 40)
+
+    for service in SERVICES:
+        result = check_service(service)
+
+        if result["healthy"]:
+            print(
+                f"[OK] {result['name']} | "
+                f"{result['status']} | "
+                f"{result['latency_ms']} ms"
+            )
+        else:
+            print(f"[DOWN] {result['name']} | {result.get('error', 'Unavailable')}")
+
+
 if __name__ == "__main__":
-    while True:
-        display_stats()
-        print()
-        time.sleep(2)
+    main()
+requests>=2.31.0
